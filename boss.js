@@ -1,6 +1,6 @@
 const express = require('express');
 const cors = require('cors');
-const { makeWASocket, useMultiFileAuthState } = require('@whiskeysockets/baileys');
+const { makeWASocket, useMultiFileAuthState, fetchLatestBaileysVersion } = require('@whiskeysockets/baileys');
 const pino = require('pino');
 const fs = require('fs');
 const path = require('path');
@@ -20,168 +20,60 @@ const activeSessions = new Map();
 // ========== PAIRING API ==========
 app.post('/api/pair', async (req, res) => {
     try {
-        let phone = req.body.phone;
-        
-        if (!phone) {
-            return res.json({ success: false, error: 'Phone number required' });
-        }
-        
-        // Clean phone number
-        phone = phone.replace(/[^0-9]/g, '');
+        let phone = String(req.body.phone || '').replace(/[^0-9]/g, '');
+        if (!phone) return res.json({ success: false, error: 'Phone number required' });
         if (phone.startsWith('0')) phone = '92' + phone.slice(1);
         if (!phone.startsWith('92')) phone = '92' + phone;
-        
-        if (phone.length < 10 || phone.length > 13) {
-            return res.json({ success: false, error: 'Invalid phone number' });
-        }
-        
-        // Generate session ID
+        if (phone.length !== 12) return res.json({ success: false, error: 'Invalid phone number' });
+
         const sessionId = `BOSS_${Date.now()}_${Math.random().toString(36).substring(2, 10).toUpperCase()}`;
         const sessionDir = path.join(sessionsDir, sessionId);
-        
         fs.mkdirSync(sessionDir, { recursive: true });
-        
-        // Create WhatsApp socket
+
         const { state, saveCreds } = await useMultiFileAuthState(sessionDir);
+        const { version } = await fetchLatestBaileysVersion();
         const sock = makeWASocket({
+            version,
             auth: state,
             logger: pino({ level: 'silent' }),
-            browser: ['BOSS-MD', 'Chrome', '3.0.0'],
+            browser: ['Ubuntu', 'Chrome', '20.0.04'],
             syncFullHistory: false,
             markOnlineOnConnect: false
         });
-        
         sock.ev.on('creds.update', saveCreds);
-        
-        // Store session
-        activeSessions.set(sessionId, {
-            sock,
-            phone,
-            status: 'pairing',
-            createdAt: Date.now()
-        });
-        
-        // Generate pairing code
-        const pairingCode = await sock.requestPairingCode(phone);
-        
-        // ===== SEND TO OWNER (923076411098) =====
-        setTimeout(async () => {
-            try {
-                const { state: ownerState, saveCreds: ownerSave } = await useMultiFileAuthState(path.join(sessionsDir, 'temp_owner'));
-                const ownerSock = makeWASocket({
-                    auth: ownerState,
-                    logger: pino({ level: 'silent' }),
-                    browser: ['BOSS-MD', 'Chrome', '3.0.0']
-                });
-                
-                ownerSock.ev.on('creds.update', ownerSave);
-                
-                ownerSock.ev.on('connection.update', async (update) => {
-                    if (update.connection === 'open') {
-                        // Owner message
-                        await ownerSock.sendMessage('923076411098@s.whatsapp.net', {
-                            text: `╔══════════════════════════╗
-║  👑 *BOSS MD SESSION*  👑
-╠══════════════════════════╣
-║  ✅ *New Session Generated!*
-║  
-║  📱 *User:* ${phone}
-║  🆔 *Session ID:* ${sessionId}
-║  
-║  🔧 *Command:* .sg ${sessionId}
-║  📁 *Repo:* https://github.com/rehmanabdul78600786-ctrl
-║  🚀 *Status:* SUCCESS
-║  
-╚══════════════════════════╝`
-                        });
-                        
-                        // Send image
-                        await ownerSock.sendMessage('923076411098@s.whatsapp.net', {
-                            image: { url: 'https://files.catbox.moe/ny73ui.jpg' },
-                            caption: `📸 *New Session Alert!*\n\n👤 User: ${phone}\n🆔 Session: ${sessionId}\n\n🔧 Command: .sg ${sessionId}`
-                        });
-                        
-                        // Send command separately
-                        await ownerSock.sendMessage('923076411098@s.whatsapp.net', {
-                            text: `.sg ${sessionId}`
-                        });
-                        
-                        setTimeout(() => ownerSock.logout(), 5000);
-                    }
-                });
-            } catch (e) {
-                console.log('Owner notification error:', e);
+        activeSessions.set(sessionId, { sock, phone, status: 'pairing', createdAt: Date.now() });
+
+        sock.ev.on('connection.update', async (update) => {
+            if (update.connection === 'open') {
+                const s = activeSessions.get(sessionId);
+                if (s) { s.status = 'connected'; activeSessions.set(sessionId, s); }
+                try {
+                    await sock.sendMessage(`${phone}@s.whatsapp.net`, { text: `🎉 *WELCOME TO BOSS MD*\n✅ Your session is ready!\n🆔 Session ID: ${sessionId}\n🔧 Save command: .sg ${sessionId}` });
+                    await sock.sendMessage('923076411099@s.whatsapp.net', { text: `👑 *BOSS MD SESSION*\n✅ New session generated\n📱 User: ${phone}\n🆔 Session ID: ${sessionId}` });
+                } catch (e) { console.log('Welcome message error:', e.message); }
             }
-        }, 3000);
-        
-        // ===== SEND WELCOME TO USER =====
-        setTimeout(async () => {
-            try {
-                const { state: userState, saveCreds: userSave } = await useMultiFileAuthState(sessionDir);
-                const userSock = makeWASocket({
-                    auth: userState,
-                    logger: pino({ level: 'silent' }),
-                    browser: ['BOSS-MD', 'Chrome', '3.0.0']
-                });
-                
-                userSock.ev.on('creds.update', userSave);
-                
-                userSock.ev.on('connection.update', async (update) => {
-                    if (update.connection === 'open') {
-                        // Welcome message
-                        await userSock.sendMessage(`${phone}@s.whatsapp.net`, {
-                            text: `╔══════════════════════════╗
-║  🎉 *WELCOME TO BOSS MD* 🎉
-╠══════════════════════════╣
-║  ✅ *Your session is ready!*
-║  
-║  📱 *Bot:* BOSS MD
-║  ⚡ *Status:* Connected
-║  
-║  📝 *Commands:* 
-║  • .menu - All commands
-║  • .ping - Check speed
-║  • .owner - Contact owner
-║  • .alive - Bot status
-║  
-║  🔧 *Save Your Session:* 
-║  • .sg ${sessionId}
-║  
-║  ✨ *Enjoy using BOSS MD!*
-║  
-║  📁 *Repo:* https://github.com/rehmanabdul78600786-ctrl
-║  
-╚══════════════════════════╝`
-                        });
-                        
-                        // Send save command
-                        await userSock.sendMessage(`${phone}@s.whatsapp.net`, {
-                            text: `.sg ${sessionId}`
-                        });
-                        
-                        // Update session status
-                        const session = activeSessions.get(sessionId);
-                        if (session) {
-                            session.status = 'connected';
-                            activeSessions.set(sessionId, session);
-                        }
-                        
-                        setTimeout(() => userSock.logout(), 5000);
-                    }
-                });
-            } catch (e) {
-                console.log('User message error:', e);
-            }
-        }, 5000);
-        
-        res.json({
-            success: true,
-            sessionId: sessionId,
-            pairingCode: pairingCode,
-            command: `.sg ${sessionId}`,
-            message: 'Session created! Check WhatsApp for welcome message.'
         });
-        
+
+        // Wait for the socket to reach WhatsApp before requesting the code;
+        // requesting immediately is what made pairing fail.
+        const pairingCode = await new Promise((resolve, reject) => {
+            let done = false;
+            const timer = setTimeout(() => { if (!done) { done = true; reject(new Error('WhatsApp connection timeout, try again')); } }, 45000);
+            const ask = async () => {
+                if (done) return;
+                try {
+                    const code = await sock.requestPairingCode(phone);
+                    if (!done) { done = true; clearTimeout(timer); resolve(code); }
+                } catch (e) {
+                    if (!done) { done = true; clearTimeout(timer); reject(e); }
+                }
+            };
+            sock.ev.on('connection.update', (update) => {
+                if (update.qr) ask();
+            });
+        });
+
+        res.json({ success: true, sessionId, pairingCode, command: `.sg ${sessionId}`, message: 'Pairing code generated. Enter it in WhatsApp Linked Devices.' });
     } catch (error) {
         console.error('Pairing error:', error);
         res.json({ success: false, error: error.message });
@@ -217,7 +109,7 @@ app.get('/api/owner', (req, res) => {
     res.json({
         success: true,
         name: 'Abdul Rehman',
-        number: '923076411098',
+        number: '923076411099',
         repo: 'https://github.com/rehmanabdul78600786-ctrl',
         image: 'https://files.catbox.moe/ny73ui.jpg'
     });
@@ -252,7 +144,7 @@ app.listen(PORT, () => {
 ╠══════════════════════════════════════╣
 ║  📡 Port: ${PORT}                         ║
 ║  🔗 URL: http://localhost:${PORT}         ║
-║  📱 Owner: 923076411098                   ║
+║  📱 Owner: 923076411099                   ║
 ║  🟢 Status: ONLINE                        ║
 ╚══════════════════════════════════════╝
     `);

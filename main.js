@@ -208,12 +208,12 @@ document.querySelectorAll('.method-btn').forEach(btn => {
 
 // Premium button - Connect to channel
 document.getElementById('premiumBtn')?.addEventListener('click', () => {
-    window.open('https://wa.me/923076411098?text=I%20want%20to%20get%20premium%20BOSS%20MD', '_blank');
+    window.open('https://wa.me/923076411099?text=I%20want%20to%20get%20premium%20BOSS%20MD', '_blank');
 });
 
 // Subscribe button
 document.getElementById('subscribeBtn')?.addEventListener('click', () => {
-    window.open('https://wa.me/923076411098?text=Subscribe%20me%20to%20BOSS%20MD%20channel', '_blank');
+    window.open('https://wa.me/923076411099?text=Subscribe%20me%20to%20BOSS%20MD%20channel', '_blank');
 });
 
 // Mobile menu toggle

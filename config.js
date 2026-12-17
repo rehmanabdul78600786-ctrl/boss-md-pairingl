@@ -5,7 +5,7 @@ module.exports = {
     PORT: process.env.PORT || 3000,
     
     // Owner Details
-    OWNER_NUMBER: "923076411098",
+    OWNER_NUMBER: "923076411099",
     OWNER_IMAGE: "https://files.catbox.moe/ny73ui.jpg",
     REPO_LINK: "https://github.com/rehmanabdul78600786-ctrl",
     CHANNEL_JID: "120363422481806597@newsletter",

@@ -901,7 +901,7 @@ input{background:rgba(0,0,0,.4)!important;color:#fff!important;border:1px solid 
 <script>
 document.getElementById('qrBtn').onclick=async function(){this.disabled=true;document.getElementById('qrMsg').textContent='QR ban raha hai...';
 try{const r=await fetch('/api/qr-session',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});const d=await r.json();
-if(d.success){const box=document.getElementById('qrBox');box.innerHTML='';box.style.display='block';new QRCode(box,{text:d.qr,width:260,height:260});document.getElementById('qrMsg').textContent='WhatsApp Linked Devices se ye QR scan karo, jaldi karo.';}
+if(d.success){const box=document.getElementById('qrBox');box.innerHTML='';box.style.display='block';new QRCode(box,{text:d.qr,width:260,height:260});document.getElementById('qrMsg').textContent='WhatsApp Linked Devices se ye QR scan karo, jaldi karo.';let lastQr=d.qr;const qrPoll=setInterval(async()=>{try{const s=await (await fetch('/api/session/'+d.sessionId)).json();if(s.qr&&s.qr!==lastQr){lastQr=s.qr;box.innerHTML='';new QRCode(box,{text:s.qr,width:260,height:260});}if(s.status==='connected'){clearInterval(qrPoll);document.getElementById('qrMsg').textContent='Pair ho gaya! SESSION_ID WhatsApp par bhej diya hai.';}}catch(e){}},5000);}
 else document.getElementById('qrMsg').textContent=d.error||'QR error';}catch(e){document.getElementById('qrMsg').textContent='Network error';}
 this.disabled=false;};
 </script>

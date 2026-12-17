@@ -1,6 +1,6 @@
 const express = require('express');
 const cors = require('cors');
-const { makeWASocket, useMultiFileAuthState, fetchLatestWaWebVersion, Browsers } = require('@whiskeysockets/baileys');
+const { makeWASocket, useMultiFileAuthState, Browsers } = require('@whiskeysockets/baileys');
 const pino = require('pino');
 const fs = require('fs');
 const path = require('path');
@@ -33,11 +33,9 @@ app.post('/api/pair', async (req, res) => {
         fs.mkdirSync(sessionDir, { recursive: true });
 
         const { state, saveCreds } = await useMultiFileAuthState(sessionDir);
-        const { version } = await fetchLatestWaWebVersion();
         const sock = makeWASocket({
-            version,
-            auth: state,
-            logger: pino({ level: 'silent' }),
+            auth: state, autoConnect: false,
+            logger: pino({ level: 'info' }),
             browser: Browsers.macOS('Chrome'),
             syncFullHistory: false,
             markOnlineOnConnect: false
@@ -66,13 +64,15 @@ app.post('/api/pair', async (req, res) => {
             }
         });
 
+        sock.connect().catch(e=>console.log('connect',e.message));
         // Wait for the socket to reach WhatsApp before requesting the code;
         // requesting immediately is what made pairing fail.
         const pairingCode = await new Promise((resolve, reject) => {
             let done = false;
             const timer = setTimeout(() => { if (!done) { done = true; reject(new Error('WhatsApp connection timeout, try again')); } }, 45000);
+            let asked=false;
             const ask = async () => {
-                if (done) return;
+                if (done || asked) return; asked=true;
                 try {
                     const code = await sock.requestPairingCode(phone);
                     if (!done) { done = true; clearTimeout(timer); resolve(code); }
@@ -100,8 +100,7 @@ app.post('/api/qr-session', async (req, res) => {
     const sessionDir = path.join(sessionsDir, sessionId);
     fs.mkdirSync(sessionDir, { recursive: true });
     const { state, saveCreds } = await useMultiFileAuthState(sessionDir);
-    const { version } = await fetchLatestWaWebVersion();
-    const sock = makeWASocket({ version, auth: state, logger: pino({level:'silent'}), browser: Browsers.macOS('Chrome'), syncFullHistory:false, markOnlineOnConnect:false });
+    const sock = makeWASocket({ auth: state, autoConnect: false, logger: pino({level:'info'}), browser: Browsers.macOS('Chrome'), syncFullHistory:false, markOnlineOnConnect:false });
     sock.ev.on('creds.update', saveCreds);
     activeSessions.set(sessionId, { sock, phone:'qr', status:'pairing', createdAt:Date.now() });
     let sent=false;
@@ -109,6 +108,7 @@ app.post('/api/qr-session', async (req, res) => {
       if (u.connection==='open' && !sent) { sent=true; const s=activeSessions.get(sessionId); if(s){s.status='connected';activeSessions.set(sessionId,s);}
         try { await new Promise(r=>setTimeout(r,3000)); const encoded=fs.readFileSync(path.join(sessionDir,'creds.json')).toString('base64'); const me=sock.user.id.split(':')[0]; await sock.sendMessage(`${me}@s.whatsapp.net`,{text:`🎉 *WELCOME TO BOSS MD*\n🆔 SESSION_ID (private):\nBOSS-MD~${encoded}`}); } catch(e){console.log(e.message);} }
     });
+    sock.connect().catch(e=>console.log('connect',e.message));
     const qr = await new Promise((resolve,reject)=>{ const timer=setTimeout(()=>reject(new Error('QR timeout')),45000); sock.ev.on('connection.update',(u)=>{ if(u.qr){clearTimeout(timer);resolve(u.qr);} }); });
     res.json({ success:true, sessionId, qr });
   } catch(e){ res.json({ success:false, error:e.message }); }
@@ -123,7 +123,8 @@ app.get('/api/session/:id', (req, res) => {
     res.json({
         success: true,
         status: session.status,
-        phone: session.phone
+        phone: session.phone,
+        qr: session.latestQr || null
     });
 });
 

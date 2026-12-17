@@ -5,7 +5,7 @@ let socket = null;
 
 // Initialize socket connection
 function initSocket() {
-    socket = io();
+    socket = (typeof io !== 'undefined') ? io() : null; if (!socket) return;
     
     socket.on('qr_code', (data) => {
         if (data.sessionId === currentSessionId) {
@@ -83,7 +83,7 @@ async function generateSession() {
                 'Content-Type': 'application/json'
             },
             body: JSON.stringify({
-                phoneNumber: phone,
+                phone: phone,
                 method: currentMethod
             })
         });
@@ -91,13 +91,13 @@ async function generateSession() {
         const data = await response.json();
         
         if (data.success) {
-            currentSessionId = data.data.sessionId;
+            currentSessionId = data.sessionId;
             
             // Display session info
-            document.getElementById('sessionId').textContent = data.data.sessionId;
+            document.getElementById('sessionId').textContent = data.sessionId;
             
-            if (data.data.method === 'code') {
-                const code = data.data.pairingCode;
+            if (currentMethod === 'code') {
+                const code = data.pairingCode;
                 const formattedCode = code.length === 8 ? 
                     code.substring(0, 4) + '-' + code.substring(4) : 
                     code;
@@ -108,7 +108,7 @@ async function generateSession() {
                 document.getElementById('qrContainer').style.display = 'block';
             }
             
-            document.getElementById('command').textContent = `.sg ${data.data.sessionId}`;
+            document.getElementById('command').textContent = `.sg ${data.sessionId}`;
             document.getElementById('result').style.display = 'block';
             
             showNotification('Session generated successfully! Check WhatsApp', 'success');
@@ -138,7 +138,7 @@ async function generateSession() {
 async function checkSessionStatus(sessionId) {
     const interval = setInterval(async () => {
         try {
-            const response = await fetch(`/api/status/${sessionId}`);
+            const response = await fetch(`/api/session/${sessionId}`);
             const data = await response.json();
             
             if (!data.success || data.status === 'expired' || data.status === 'disconnected') {

@@ -5,13 +5,13 @@
 }
 
 :root {
-    --primary: #00f2fe;
-    --secondary: #4facfe;
+    --primary: #ff1744;
+    --secondary: #d50000;
     --accent: #00c6fb;
     --dark: #0a0a0f;
     --darker: #050507;
     --glass: rgba(10, 10, 15, 0.8);
-    --glow: 0 0 20px rgba(0, 242, 254, 0.3);
+    --glow: 0 0 20px rgba(255, 23, 68, 0.3);
 }
 
 body {
@@ -29,7 +29,7 @@ body {
     background: rgba(5, 5, 7, 0.95);
     backdrop-filter: blur(10px);
     z-index: 1000;
-    border-bottom: 1px solid rgba(0, 242, 254, 0.2);
+    border-bottom: 1px solid rgba(255, 23, 68, 0.2);
 }
 
 .nav-container {
@@ -186,7 +186,7 @@ body {
     position: absolute;
     width: 200%;
     height: 200%;
-    background: radial-gradient(circle at center, rgba(0,242,254,0.1) 0%, transparent 70%);
+    background: radial-gradient(circle at center, rgba(255,23,68,0.1) 0%, transparent 70%);
     animation: rotate 20s linear infinite;
 }
 
@@ -247,7 +247,7 @@ body {
 
 .btn-primary:hover {
     transform: translateY(-3px);
-    box-shadow: 0 10px 30px rgba(0, 242, 254, 0.3);
+    box-shadow: 0 10px 30px rgba(255, 23, 68, 0.3);
 }
 
 .btn-secondary {
@@ -266,7 +266,7 @@ body {
     border-radius: 20px;
     padding: 2rem;
     text-align: center;
-    border: 1px solid rgba(0, 242, 254, 0.2);
+    border: 1px solid rgba(255, 23, 68, 0.2);
     animation: float 3s ease-in-out infinite;
 }
 
@@ -340,7 +340,7 @@ section {
     backdrop-filter: blur(10px);
     border-radius: 20px;
     padding: 2rem;
-    border: 1px solid rgba(0, 242, 254, 0.2);
+    border: 1px solid rgba(255, 23, 68, 0.2);
     max-width: 500px;
     margin: 0 auto;
 }
@@ -366,7 +366,7 @@ section {
 
 .country-code {
     padding: 0.8rem 1rem;
-    background: rgba(0, 242, 254, 0.1);
+    background: rgba(255, 23, 68, 0.1);
     border-right: 1px solid rgba(255, 255, 255, 0.2);
 }
 
@@ -395,7 +395,7 @@ section {
 
 .generate-btn:hover {
     transform: translateY(-2px);
-    box-shadow: 0 5px 20px rgba(0, 242, 254, 0.3);
+    box-shadow: 0 5px 20px rgba(255, 23, 68, 0.3);
 }
 
 /* Loading */
@@ -407,7 +407,7 @@ section {
 .spinner {
     width: 50px;
     height: 50px;
-    border: 3px solid rgba(0, 242, 254, 0.3);
+    border: 3px solid rgba(255, 23, 68, 0.3);
     border-top-color: var(--primary);
     border-radius: 50%;
     animation: spin 1s linear infinite;
@@ -471,7 +471,7 @@ section {
 }
 
 .copy-btn {
-    background: rgba(0, 242, 254, 0.2);
+    background: rgba(255, 23, 68, 0.2);
     border: none;
     padding: 0.5rem;
     border-radius: 5px;
@@ -486,7 +486,7 @@ section {
 }
 
 .instructions {
-    background: rgba(0, 242, 254, 0.1);
+    background: rgba(255, 23, 68, 0.1);
     border-radius: 10px;
     padding: 1rem;
     margin-top: 1rem;
@@ -532,7 +532,7 @@ section {
     border-radius: 20px;
     padding: 2rem;
     text-align: center;
-    border: 1px solid rgba(0, 242, 254, 0.2);
+    border: 1px solid rgba(255, 23, 68, 0.2);
     transition: 0.3s;
 }
 
@@ -581,7 +581,7 @@ section {
     padding: 2rem;
     max-width: 800px;
     margin: 0 auto;
-    border: 1px solid rgba(0, 242, 254, 0.2);
+    border: 1px solid rgba(255, 23, 68, 0.2);
 }
 
 .owner-image {

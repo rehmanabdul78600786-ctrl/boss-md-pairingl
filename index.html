@@ -236,5 +236,16 @@
 function tone(f){const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.08,ctx.currentTime+.05);g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.9);o.connect(g).connect(ctx.destination);o.start();o.stop(ctx.currentTime+1);}
 document.getElementById('boss-sound-btn').onclick=function(){if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();if(on){clearInterval(timer);on=false;this.textContent='▶ Sound';}else{ctx.resume();tone(notes[i++%notes.length]);timer=setInterval(()=>tone(notes[i++%notes.length]),700);on=true;this.textContent='⏸ Sound';}};})();
 </script>
+
+<style>
+body{background:linear-gradient(135deg,#FF4500,#228B22)!important;color:#fff!important}
+body::before{content:'';position:fixed;inset:0;background:url('https://files.catbox.moe/3014ic.jpg') center/cover;filter:blur(8px) brightness(.6);transform:scale(1.1);z-index:-1}
+nav,.navbar,.header{background:rgba(255,255,255,.08)!important;backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.2)!important}
+h1,.glow-text{background:linear-gradient(135deg,#FF4500,#228B22)!important;-webkit-background-clip:text;background-clip:text;color:transparent!important}
+.btn-primary,.generate-btn,.method-btn.active{background:linear-gradient(135deg,#FF4500,#228B22)!important;color:#fff!important;border:none!important}
+.pair-box,.floating-card{background:rgba(255,255,255,.08)!important;backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.25)!important;border-radius:20px!important}
+</style>
+<audio id="boss-song" src="https://files.catbox.moe/uv4372.mp3" loop></audio>
+<script>document.getElementById('boss-sound-btn')?.addEventListener('click',function(){var a=document.getElementById('boss-song');if(a.paused)a.play();else a.pause();});</script>
 </body>
       </html>

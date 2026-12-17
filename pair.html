@@ -905,5 +905,14 @@ if(d.success){const box=document.getElementById('qrBox');box.innerHTML='';box.st
 else document.getElementById('qrMsg').textContent=d.error||'QR error';}catch(e){document.getElementById('qrMsg').textContent='Network error';}
 this.disabled=false;};
 </script>
-</body>
+<style>
+/* professional minimal */
+section:not(#pair):not(.hero),footer,.features,.stats{display:none!important}
+.hero{padding:40px 16px 10px!important}.hero-image{display:none!important}
+body{background:#0b1220!important}
+.pair-box{max-width:480px;margin:auto;background:#111c2e!important;border:1px solid #22344d!important;border-radius:20px!important;box-shadow:0 24px 60px rgba(0,0,0,.45)!important}
+h1,.glow-text{background:none!important;color:#fff!important;-webkit-text-fill-color:#fff!important;font-size:44px!important}
+.btn-primary,.generate-btn{background:#25d366!important;color:#06281a!important;border-radius:14px!important;box-shadow:none!important}
+nav,.navbar,.header{background:#0b1220!important;border-bottom:1px solid #22344d!important}
+</style></body>
 </html>

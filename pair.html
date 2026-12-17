@@ -1,918 +1,107 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=.0, user-scalable=no">
-    <title>BOSS MD - WhatsApp Pairing</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Poppins', sans-serif;
-            background: linear-gradient(135deg, #0a0a0f 0%, #0f0f1a 50%, #1a1a2e 100%);
-            min-height: 100vh;
-            color: #fff;
-            overflow-x: hidden;
-        }
-
-        /* Navigation */
-        .navbar {
-            position: fixed;
-            top: 0;
-            width: 100%;
-            background: rgba(10, 10, 15, 0.95);
-            backdrop-filter: blur(10px);
-            z-index: 1000;
-            padding: 1rem 2rem;
-            border-bottom: 1px solid rgba(0, 242, 254, 0.2);
-        }
-
-        .nav-container {
-            max-width: 1200px;
-            margin: 0 auto;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .logo {
-            font-size: 1.8rem;
-            font-weight: bold;
-            background: linear-gradient(135deg, #00f2fe, #4facfe);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .nav-links {
-            display: flex;
-            gap: 2rem;
-            align-items: center;
-        }
-
-        .nav-links a {
-            color: #fff;
-            text-decoration: none;
-            font-weight: 500;
-            transition: 0.3s;
-        }
-
-        .nav-links a:hover, .nav-links a.active {
-            color: #00f2fe;
-        }
-
-        .premium-btn {
-            background: linear-gradient(135deg, #f093fb, #f5576c);
-            border: none;
-            padding: 0.6rem 1.2rem;
-            border-radius: 50px;
-            color: white;
-            font-weight: bold;
-            cursor: pointer;
-            transition: 0.3s;
-        }
-
-        .premium-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 20px rgba(245, 87, 108, 0.4);
-        }
-
-        .menu-toggle {
-            display: none;
-            font-size: 1.5rem;
-            cursor: pointer;
-        }
-
-        /* Status Bar */
-        .status-bar {
-            background: rgba(0, 0, 0, 0.5);
-            padding: 0.5rem 2rem;
-            position: fixed;
-            top: 70px;
-            width: 100%;
-            z-index: 999;
-            backdrop-filter: blur(5px);
-        }
-
-        .status-container {
-            max-width: 1200px;
-            margin: 0 auto;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .live-status {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .status-dot {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            background: #4caf50;
-            animation: pulse 2s infinite;
-        }
-
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.5; }
-        }
-
-        /* Hero Section */
-        .hero {
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 120px 2rem 4rem;
-        }
-
-        .hero-content {
-            max-width: 1200px;
-            margin: 0 auto;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 4rem;
-            align-items: center;
-        }
-
-        .hero-text h1 {
-            font-size: 4rem;
-            font-weight: 800;
-            background: linear-gradient(135deg, #00f2fe, #4facfe);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 1rem;
-        }
-
-        .hero-text p {
-            color: #aaa;
-            font-size: 1.2rem;
-            margin-bottom: 2rem;
-        }
-
-        .hero-buttons {
-            display: flex;
-            gap: 1rem;
-        }
-
-        .btn-primary, .btn-secondary {
-            padding: 1rem 2rem;
-            border-radius: 50px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: 0.3s;
-            border: none;
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, #00f2fe, #4facfe);
-            color: #0a0a0f;
-        }
-
-        .btn-secondary {
-            background: rgba(255, 255, 255, 0.1);
-            color: white;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-        }
-
-        .btn-primary:hover, .btn-secondary:hover {
-            transform: translateY(-3px);
-        }
-
-        .floating-card {
-            background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(10px);
-            border-radius: 20px;
-            padding: 2rem;
-            text-align: center;
-            border: 1px solid rgba(0, 242, 254, 0.2);
-            animation: float 3s ease-in-out infinite;
-        }
-
-        @keyframes float {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-20px); }
-        }
-
-        .floating-card i {
-            font-size: 4rem;
-            color: #00f2fe;
-            margin-bottom: 1rem;
-        }
-
-        /* Pair Section */
-        .pair-section {
-            padding: 4rem 2rem;
-        }
-
-        .container {
-            max-width: 500px;
-            margin: 0 auto;
-        }
-
-        .section-title {
-            text-align: center;
-            font-size: 2.5rem;
-            margin-bottom: 1rem;
-            background: linear-gradient(135deg, #00f2fe, #4facfe);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .section-subtitle {
-            text-align: center;
-            color: #aaa;
-            margin-bottom: 2rem;
-        }
-
-        .pair-box {
-            background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(10px);
-            border-radius: 20px;
-            padding: 2rem;
-            border: 1px solid rgba(0, 242, 254, 0.2);
-        }
-
-        .input-group {
-            margin-bottom: 1.5rem;
-        }
-
-        .input-group label {
-            display: block;
-            margin-bottom: 0.5rem;
-            font-weight: 500;
-        }
-
-        .phone-input {
-            display: flex;
-            background: rgba(0, 0, 0, 0.5);
-            border-radius: 10px;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            overflow: hidden;
-        }
-
-        .country-code {
-            padding: 0.8rem 1rem;
-            background: rgba(0, 242, 254, 0.1);
-            border-right: 1px solid rgba(255, 255, 255, 0.2);
-        }
-
-        .phone-input input {
-            flex: 1;
-            background: transparent;
-            border: none;
-            padding: 0.8rem;
-            color: white;
-            outline: none;
-        }
-
-        .generate-btn {
-            width: 100%;
-            background: linear-gradient(135deg, #00f2fe, #4facfe);
-            border: none;
-            padding: 1rem;
-            border-radius: 10px;
-            color: #0a0a0f;
-            font-weight: bold;
-            font-size: 1rem;
-            cursor: pointer;
-            transition: 0.3s;
-        }
-
-        .generate-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 20px rgba(0, 242, 254, 0.3);
-        }
-
-        .loading {
-            text-align: center;
-            margin-top: 2rem;
-            display: none;
-        }
-
-        .spinner {
-            width: 50px;
-            height: 50px;
-            border: 3px solid rgba(0, 242, 254, 0.3);
-            border-top-color: #00f2fe;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-            margin: 0 auto 1rem;
-        }
-
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-
-        .result {
-            margin-top: 2rem;
-            display: none;
-        }
-
-        .success-icon {
-            text-align: center;
-            font-size: 3rem;
-            color: #4caf50;
-            margin-bottom: 1rem;
-        }
-
-        .result h3 {
-            text-align: center;
-            margin-bottom: 1rem;
-        }
-
-        .info-box {
-            background: rgba(0, 0, 0, 0.5);
-            border-radius: 10px;
-            padding: 1rem;
-            margin-bottom: 1rem;
-        }
-
-        .info-row {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 0.8rem;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
-        .info-row:last-child {
-            border-bottom: none;
-        }
-
-        .info-row span {
-            width: 100px;
-            font-weight: 500;
-        }
-
-        .info-row code {
-            flex: 1;
-            background: #000;
-            padding: 0.5rem;
-            border-radius: 5px;
-            font-family: monospace;
-            font-size: 0.9rem;
-            word-break: break-all;
-        }
-
-        .copy-btn {
-            background: rgba(0, 242, 254, 0.2);
-            border: none;
-            padding: 0.5rem;
-            border-radius: 5px;
-            cursor: pointer;
-            color: #00f2fe;
-            transition: 0.3s;
-        }
-
-        .copy-btn:hover {
-            background: #00f2fe;
-            color: #0a0a0f;
-        }
-
-        .instructions {
-            background: rgba(0, 242, 254, 0.1);
-            border-radius: 10px;
-            padding: 1rem;
-            margin-top: 1rem;
-        }
-
-        .instructions ol {
-            padding-left: 1.5rem;
-            margin-top: 0.5rem;
-        }
-
-        .instructions li {
-            margin: 0.5rem 0;
-            color: #ccc;
-        }
-
-        .error {
-            background: rgba(244, 67, 54, 0.1);
-            border: 1px solid #f44336;
-            border-radius: 10px;
-            padding: 1rem;
-            margin-top: 1rem;
-            display: none;
-            color: #f44336;
-        }
-
-        /* Owner Section */
-        .owner-section {
-            padding: 4rem 2rem;
-        }
-
-        .owner-card {
-            display: flex;
-            align-items: center;
-            gap: 2rem;
-            background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(10px);
-            border-radius: 20px;
-            padding: 2rem;
-            max-width: 800px;
-            margin: 0 auto;
-        }
-
-        .owner-image {
-            width: 120px;
-            height: 120px;
-            border-radius: 50%;
-            overflow: hidden;
-            border: 3px solid #00f2fe;
-        }
-
-        .owner-image img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .owner-info h3 {
-            font-size: 1.5rem;
-            margin-bottom: 0.5rem;
-        }
-
-        .owner-links {
-            display: flex;
-            gap: 1rem;
-            margin-top: 1rem;
-        }
-
-        .social-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 0.6rem 1.2rem;
-            border-radius: 50px;
-            text-decoration: none;
-            font-weight: 500;
-            transition: 0.3s;
-        }
-
-        .social-btn.whatsapp {
-            background: #25D366;
-            color: white;
-        }
-
-        .social-btn.github {
-            background: #333;
-            color: white;
-        }
-
-        .social-btn.channel {
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            color: white;
-        }
-
-        /* Footer */
-        .footer {
-            text-align: center;
-            padding: 2rem;
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
-            color: #888;
-        }
-
-        .notification {
-            position: fixed;
-            top: 90px;
-            right: 20px;
-            background: #4caf50;
-            color: white;
-            padding: 1rem 1.5rem;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            z-index: 1001;
-            animation: slideIn 0.3s ease;
-        }
-
-        @keyframes slideIn {
-            from {
-                transform: translateX(100%);
-                opacity: 0;
-            }
-            to {
-                transform: translateX(0);
-                opacity: 1;
-            }
-        }
-
-        /* Responsive */
-        @media (max-width: 768px) {
-            .menu-toggle {
-                display: block;
-            }
-            
-            .nav-links {
-                position: fixed;
-                top: 70px;
-                left: -100%;
-                width: 100%;
-                background: rgba(10, 10, 15, 0.95);
-                backdrop-filter: blur(10px);
-                flex-direction: column;
-                padding: 2rem;
-                transition: 0.3s;
-            }
-            
-            .nav-links.active {
-                left: 0;
-            }
-            
-            .hero-content {
-                grid-template-columns: 1fr;
-                text-align: center;
-            }
-            
-            .hero-buttons {
-                justify-content: center;
-            }
-            
-            .owner-card {
-                flex-direction: column;
-                text-align: center;
-            }
-            
-            .owner-links {
-                justify-content: center;
-            }
-            
-            .info-row {
-                flex-wrap: wrap;
-            }
-            
-            .info-row span {
-                width: 100%;
-            }
-        }
-    </style>
-</head>
-<body>
-    <!-- Navigation -->
-    <nav class="navbar">
-        <div class="nav-container">
-            <div class="logo">
-                <i class="fas fa-crown"></i>
-                <span>BOSS MD</span>
-            </div>
-            <div class="nav-links" id="navLinks">
-                <a href="#home" class="active">Home</a>
-                <a href="#pair">Pair Device</a>
-                <a href="#owner">Owner</a>
-                <button class="premium-btn" onclick="window.open('https://wa.me/923076411099?text=I%20want%20Premium%20BOSS%20MD', '_blank')">
-                    <i class="fas fa-gem"></i> Get Premium
-                </button>
-            </div>
-            <div class="menu-toggle" id="menuToggle">
-                <i class="fas fa-bars"></i>
-            </div>
-        </div>
-    </nav>
-
-    <!-- Status Bar -->
-    <div class="status-bar">
-        <div class="status-container">
-            <div class="live-status">
-                <span class="status-dot"></span>
-                <span id="serverStatus">Checking...</span>
-            </div>
-            <div class="stats">
-                <i class="fas fa-users"></i>
-                <span id="activeSessions">0</span> Active
-            </div>
-        </div>
-    </div>
-
-    <!-- Hero Section -->
-    <section id="home" class="hero">
-        <div class="hero-content">
-            <div class="hero-text">
-                <h1>BOSS MD</h1>
-                <p>Premium WhatsApp Bot Pairing System</p>
-                <div class="hero-buttons">
-                    <button class="btn-primary" onclick="scrollToPair()">
-                        <i class="fas fa-link"></i> Pair Device
-                    </button>
-                    <button class="btn-secondary" onclick="window.open('https://github.com/rehmanabdul78600786-ctrl', '_blank')">
-                        <i class="fab fa-github"></i> GitHub
-                    </button>
-                </div>
-            </div>
-            <div class="hero-image">
-                <div class="floating-card">
-                    <i class="fas fa-robot"></i>
-                    <h3>WhatsApp Bot</h3>
-                    <p>24/7 Active | Fast Response</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Pairing Section -->
-    <section id="pair" class="pair-section">
-        <div class="container">
-            <h2 class="section-title">Pair Your Device</h2>
-            <p class="section-subtitle">Get your 8-digit pairing code</p>
-            
-            <div class="pair-box">
-                <div class="input-group">
-                    <label><i class="fas fa-phone-alt"></i> WhatsApp Number</label>
-                    <div class="phone-input">
-                        <span class="country-code">+92</span>
-                        <input type="tel" id="phoneNumber" placeholder="3076411099" maxlength="10">
-                    </div>
-                    <small style="color: #aaa;">Enter without country code (e.g., 3076411099)</small>
-                </div>
-                
-                <button class="generate-btn" id="generateBtn" onclick="generateSession()">
-                    <i class="fas fa-cogs"></i> Generate Session
-                </button>
-                
-                <div id="loading" class="loading">
-                    <div class="spinner"></div>
-                    <p>Generating your session...</p>
-                </div>
-                
-                <div id="result" class="result">
-                    <div class="success-icon">
-                        <i class="fas fa-check-circle"></i>
-                    </div>
-                    <h3>Session Generated Successfully!</h3>
-                    
-                    <div class="info-box">
-                        <div class="info-row">
-                            <span>Session ID:</span>
-                            <code id="sessionId">-</code>
-                            <button class="copy-btn" onclick="copySessionId()">
-                                <i class="fas fa-copy"></i>
-                            </button>
-                        </div>
-                        <div class="info-row">
-                            <span>Pairing Code:</span>
-                            <code id="pairingCode">-</code>
-                            <button class="copy-btn" onclick="copyPairingCode()">
-                                <i class="fas fa-copy"></i>
-                            </button>
-                        </div>
-                        <div class="info-row">
-                            <span>Command:</span>
-                            <code id="command">-</code>
-                            <button class="copy-btn" onclick="copyCommand()">
-                                <i class="fas fa-copy"></i>
-                            </button>
-                        </div>
-                    </div>
-                    
-                    <div class="instructions">
-                        <h4><i class="fas fa-info-circle"></i> Instructions</h4>
-                        <ol>
-                            <li>Open WhatsApp on your phone</li>
-                            <li>Go to Settings → Linked Devices</li>
-                            <li>Tap "Link a Device"</li>
-                            <li>Enter the 8-digit code above</li>
-                            <li>You'll receive a welcome message on WhatsApp</li>
-                        </ol>
-                    </div>
-                </div>
-                
-                <div id="error" class="error">
-                    <i class="fas fa-exclamation-triangle"></i>
-                    <span id="errorMsg"></span>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Owner Section -->
-    <section id="owner" class="owner-section">
-        <div class="container">
-            <h2 class="section-title">Meet The Owner</h2>
-            <div class="owner-card">
-                <div class="owner-image">
-                    <img src="https://files.catbox.moe/ny73ui.jpg" alt="Owner">
-                </div>
-                <div class="owner-info">
-                    <h3>BOSS-MD</h3>
-                    <p>Developer & Founder of BOSS MD</p>
-                    <div class="owner-links">
-                        <a href="https://wa.me/923076411099" class="social-btn whatsapp">
-                            <i class="fab fa-whatsapp"></i> Contact
-                        </a>
-                        <a href="https://github.com/rehmanabdul78600786-ctrl" class="social-btn github">
-                            <i class="fab fa-github"></i> GitHub
-                        </a>
-                        <button class="social-btn channel" onclick="window.open('https://wa.me/923076411099?text=Subscribe%20me%20to%20BOSS%20MD', '_blank')">
-                            <i class="fab fa-telegram"></i> Subscribe
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Footer -->
-    <footer class="footer">
-        <p>&copy; 2026 BOSS MD - Premium WhatsApp Bot. All rights reserved.</p>
-        <p>Made with <i class="fas fa-heart"></i> by Abdul Rehman</p>
-    </footer>
-
-    <script>
-        let currentSessionId = null;
-
-        // Check server status
-        async function checkStatus() {
-            try {
-                const res = await fetch('/api/status');
-                const data = await res.json();
-                document.getElementById('serverStatus').textContent = data.status === 'online' ? 'Server Online' : 'Server Offline';
-                document.getElementById('activeSessions').textContent = data.activeSessions || 0;
-            } catch (e) {
-                document.getElementById('serverStatus').textContent = 'Connection Failed';
-            }
-        }
-
-        // Generate session
-        async function generateSession() {
-            const phone = document.getElementById('phoneNumber').value.trim();
-            
-            if (!phone) {
-                showNotification('Please enter phone number', 'error');
-                return;
-            }
-            
-            if (phone.length < 10) {
-                showNotification('Invalid phone number!', 'error');
-                return;
-            }
-            
-            // Show loading
-            document.getElementById('loading').style.display = 'block';
-            document.getElementById('result').style.display = 'none';
-            document.getElementById('error').style.display = 'none';
-            document.getElementById('generateBtn').disabled = true;
-            
-            try {
-                const res = await fetch('/api/pair', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ phone: phone })
-                });
-                
-                const data = await res.json();
-                
-                if (data.success) {
-                    currentSessionId = data.sessionId;
-                    
-                    // Format pairing code
-                    let code = data.pairingCode;
-                    if (code && code.length === 8) {
-                        code = code.substring(0, 4) + '-' + code.substring(4);
-                    }
-                    
-                    document.getElementById('sessionId').textContent = data.sessionId;
-                    document.getElementById('pairingCode').textContent = code;
-                    document.getElementById('command').textContent = data.command;
-                    document.getElementById('result').style.display = 'block';
-                    
-                    showNotification('Session generated! Check WhatsApp', 'success');
-                    document.getElementById('phoneNumber').value = '';
-                } else {
-                    showNotification(data.error || 'Failed to generate session', 'error');
-                    document.getElementById('errorMsg').textContent = data.error || 'Failed to generate session';
-                    document.getElementById('error').style.display = 'block';
-                }
-            } catch (err) {
-                showNotification('Network error. Please try again.', 'error');
-                document.getElementById('errorMsg').textContent = 'Network error';
-                document.getElementById('error').style.display = 'block';
-            } finally {
-                document.getElementById('loading').style.display = 'none';
-                document.getElementById('generateBtn').disabled = false;
-            }
-        }
-
-        // Copy functions
-        function copySessionId() {
-            const text = document.getElementById('sessionId').textContent;
-            copyToClipboard(text, 'Session ID');
-        }
-        
-        function copyPairingCode() {
-            let text = document.getElementById('pairingCode').textContent;
-            text = text.replace('-', '');
-            copyToClipboard(text, 'Pairing code');
-        }
-        
-        function copyCommand() {
-            const text = document.getElementById('command').textContent;
-            copyToClipboard(text, 'Command');
-        }
-        
-        function copyToClipboard(text, name) {
-            navigator.clipboard.writeText(text).then(() => {
-                showNotification(`${name} copied!`, 'success');
-            }).catch(() => {
-                showNotification('Failed to copy', 'error');
-            });
-        }
-
-        // Show notification
-        function showNotification(message, type = 'success') {
-            const notification = document.createElement('div');
-            notification.className = 'notification';
-            notification.style.background = type === 'success' ? '#4caf50' : '#f44336';
-            notification.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i><span>${message}</span>`;
-            document.body.appendChild(notification);
-            setTimeout(() => notification.remove(), 3000);
-        }
-
-        // Scroll functions
-        function scrollToPair() {
-            document.getElementById('pair').scrollIntoView({ behavior: 'smooth' });
-        }
-
-        // Mobile menu
-        document.getElementById('menuToggle')?.addEventListener('click', () => {
-            document.getElementById('navLinks').classList.toggle('active');
-        });
-
-        // Active link on scroll
-        window.addEventListener('scroll', () => {
-            const sections = document.querySelectorAll('section');
-            const scrollPos = window.scrollY + 200;
-            
-            sections.forEach(section => {
-                const top = section.offsetTop;
-                const height = section.offsetHeight;
-                const id = section.getAttribute('id');
-                
-                if (scrollPos >= top && scrollPos < top + height) {
-                    document.querySelectorAll('.nav-links a').forEach(link => {
-                        link.classList.remove('active');
-                        if (link.getAttribute('href') === `#${id}`) {
-                            link.classList.add('active');
-                        }
-                    });
-                }
-            });
-        });
-
-        // Initialize
-        checkStatus();
-        setInterval(checkStatus, 30000);
-    </script>
-
-<div id="boss-sound" style="position:fixed;left:0;right:0;bottom:0;z-index:9999;display:flex;justify-content:center;gap:12px;align-items:center;padding:12px;background:rgba(0,0,0,.75);color:#00f2fe;font-family:sans-serif;font-weight:700">
-<span>Play by BOSS</span>
-<button id="boss-sound-btn" style="background:#00f2fe;border:0;border-radius:999px;padding:8px 18px;font-weight:800;cursor:pointer">▶ Sound</button>
-</div>
-<script>
-(function(){let ctx,timer,on=false;const notes=[261.63,329.63,392,523.25,392,329.63];let i=0;
-function tone(f){const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.08,ctx.currentTime+.05);g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.9);o.connect(g).connect(ctx.destination);o.start();o.stop(ctx.currentTime+1);}
-document.getElementById('boss-sound-btn').onclick=function(){if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();if(on){clearInterval(timer);on=false;this.textContent='▶ Sound';}else{ctx.resume();tone(notes[i++%notes.length]);timer=setInterval(()=>tone(notes[i++%notes.length]),700);on=true;this.textContent='⏸ Sound';}};})();
-</script>
-
-
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BOSS MD — WhatsApp Pairing</title>
 <style>
-body{background:radial-gradient(circle at top,#063b4d,#02141c 55%,#010a0f)!important;color:#fff!important}
-nav,.navbar,.header{background:rgba(2,20,28,.8)!important;backdrop-filter:blur(16px);border-bottom:1px solid rgba(0,229,255,.5)!important}
-h1,.glow-text{background:linear-gradient(90deg,#fff,#00e5ff,#69f0ae)!important;-webkit-background-clip:text;background-clip:text;color:transparent!important}
-.btn-primary,.generate-btn,.method-btn.active{background:linear-gradient(135deg,#00e5ff,#00bfa5)!important;color:#00222b!important;border:none!important;box-shadow:0 12px 32px rgba(0,229,255,.4)!important}
-.pair-box,.floating-card{background:rgba(255,255,255,.07)!important;backdrop-filter:blur(16px);border:1px solid rgba(0,229,255,.4)!important;border-radius:24px!important}
-input{background:rgba(0,0,0,.4)!important;color:#fff!important;border:1px solid rgba(0,229,255,.55)!important}
-</style>
-
-<div style="text-align:center;margin:18px"><button id="qrBtn" class="generate-btn">QR se Pair karo</button><div id="qrBox" style="display:none;background:#fff;padding:16px;border-radius:16px;margin:16px auto;width:fit-content"></div><p id="qrMsg"></p></div>
+*{box-sizing:border-box;margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{min-height:100vh;background:#070d18;color:#eef4ff;display:flex;flex-direction:column;align-items:center;overflow-x:hidden}
+.glow{position:fixed;width:560px;height:560px;border-radius:50%;filter:blur(120px);opacity:.35;pointer-events:none;animation:drift 14s ease-in-out infinite alternate}
+.g1{background:#25d366;top:-220px;left:-160px}.g2{background:#0ea5e9;bottom:-260px;right:-160px;animation-delay:-7s}
+@keyframes drift{to{transform:translate(70px,50px) scale(1.15)}}
+nav{width:100%;max-width:960px;display:flex;justify-content:space-between;align-items:center;padding:20px;animation:fadeDown .6s ease-out both}
+.logo{font-weight:900;letter-spacing:.14em}.logo b{color:#25d366}
+.pill{font-size:13px;padding:7px 14px;border:1px solid #22344d;border-radius:999px;background:rgba(255,255,255,.04)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#f59e0b;margin-right:7px;animation:pulse 1.6s infinite}
+.dot.on{background:#25d366}@keyframes pulse{50%{opacity:.35}}
+main{width:100%;max-width:480px;padding:10px 18px 40px;animation:fadeUp .7s .1s ease-out both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(26px)}}@keyframes fadeDown{from{opacity:0;transform:translateY(-18px)}}
+h1{font-size:42px;line-height:1.08;text-align:center;letter-spacing:-.02em}
+h1 span{background:linear-gradient(90deg,#25d366,#38bdf8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{text-align:center;color:#93a7c4;margin:12px 0 26px;font-size:15px}
+.card{background:rgba(17,28,46,.82);backdrop-filter:blur(16px);border:1px solid #22344d;border-radius:24px;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.tabs{display:flex;background:#0b1526;border-radius:14px;padding:5px;margin-bottom:22px}
+.tabs button{flex:1;padding:12px;border:0;border-radius:10px;background:transparent;color:#93a7c4;font-weight:700;cursor:pointer;transition:all .3s}
+.tabs button.active{background:#25d366;color:#06281a;transform:translateY(-1px)}
+label{font-size:13px;color:#93a7c4;font-weight:600}
+.phone{display:flex;gap:10px;margin:8px 0 16px}
+.cc{padding:15px 14px;background:#0b1526;border:1px solid #22344d;border-radius:14px;font-weight:700}
+input{flex:1;min-width:0;padding:15px;background:#0b1526;border:1px solid #22344d;border-radius:14px;color:#fff;font-size:17px;outline:none;transition:border .25s,box-shadow .25s}
+input:focus{border-color:#25d366;box-shadow:0 0 0 4px rgba(37,211,102,.15)}
+.btn{width:100%;padding:16px;border:0;border-radius:14px;background:linear-gradient(135deg,#25d366,#12b76a);color:#06281a;font-size:16px;font-weight:800;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 14px 30px rgba(37,211,102,.35)}
+.btn:active:not(:disabled){transform:scale(.98)}.btn:disabled{opacity:.55;cursor:wait}
+.msg{text-align:center;margin-top:16px;font-size:14px;color:#93a7c4;min-height:20px}
+.msg.err{color:#fb7185}.msg.ok{color:#25d366}
+.code{display:none;text-align:center;margin-top:18px;animation:pop .45s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes pop{from{opacity:0;transform:scale(.8)}}
+.code .big{font-size:38px;font-weight:900;letter-spacing:.22em;background:#0b1526;border:1px dashed #25d366;border-radius:16px;padding:18px 6px;cursor:pointer}
+.steps{margin-top:20px;color:#93a7c4;font-size:14px;line-height:1.9;padding-left:20px}
+#qrBox{display:none;background:#fff;padding:16px;border-radius:18px;margin:18px auto 4px;width:fit-content;animation:pop .45s both}
+.hidden{display:none}
+footer{margin-top:auto;padding:22px;display:flex;gap:14px;align-items:center;color:#93a7c4;font-size:14px}
+#sound{background:#0b1526;color:#eef4ff;border:1px solid #22344d;border-radius:999px;padding:9px 18px;font-weight:700;cursor:pointer;transition:all .25s}
+#sound:hover{border-color:#25d366;color:#25d366}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="glow g1"></div><div class="glow g2"></div>
+<nav><div class="logo">BOSS <b>MD</b></div><div class="pill"><span class="dot" id="dot"></span><span id="srv">Checking…</span></div></nav>
+<main>
+<h1>Pair your<br><span>WhatsApp</span></h1>
+<p class="sub">Code ya QR se link karo, SESSION_ID WhatsApp par mil jayega.</p>
+<div class="card">
+<div class="tabs"><button id="tabCode" class="active" onclick="tab('code')">Pair Code</button><button id="tabQr" onclick="tab('qr')">QR Code</button></div>
+<div id="paneCode">
+<label>WhatsApp Number</label>
+<div class="phone"><div class="cc">+92</div><input id="phone" type="tel" inputmode="numeric" maxlength="10" placeholder="3XXXXXXXXX"></div>
+<button class="btn" id="genBtn" onclick="genCode()">Generate Pair Code</button>
+<div class="code" id="codeBox"><div class="big" id="codeText" title="Copy"></div><p class="msg">Code par click karke copy karo, foran WhatsApp mein lagao.</p></div>
+<ol class="steps"><li>WhatsApp → Settings → Linked Devices</li><li>Link a Device → Link with phone number</li><li>Upar wala code lagao</li></ol>
+</div>
+<div id="paneQr" class="hidden">
+<button class="btn" id="qrBtn" onclick="genQr()">QR Generate Karo</button>
+<div id="qrBox"></div>
+<ol class="steps"><li>WhatsApp → Settings → Linked Devices</li><li>Link a Device → QR scan karo</li></ol>
+</div>
+<p class="msg" id="msg"></p>
+</div>
+</main>
+<footer><span>Play by <b style="color:#fff">BOSS</b></span><button id="sound">▶ Sound</button></footer>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs2@0.0.2/qrcode.min.js"></script>
 <script>
-document.getElementById('qrBtn').onclick=async function(){this.disabled=true;document.getElementById('qrMsg').textContent='QR ban raha hai...';
-try{const r=await fetch('/api/qr-session',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});const d=await r.json();
-if(d.success){const box=document.getElementById('qrBox');box.innerHTML='';box.style.display='block';new QRCode(box,{text:d.qr,width:260,height:260});document.getElementById('qrMsg').textContent='WhatsApp Linked Devices se ye QR scan karo, jaldi karo.';let lastQr=d.qr;const qrPoll=setInterval(async()=>{try{const s=await (await fetch('/api/session/'+d.sessionId)).json();if(s.qr&&s.qr!==lastQr){lastQr=s.qr;box.innerHTML='';new QRCode(box,{text:s.qr,width:260,height:260});}if(s.status==='connected'){clearInterval(qrPoll);document.getElementById('qrMsg').textContent='Pair ho gaya! SESSION_ID WhatsApp par bhej diya hai.';}}catch(e){}},5000);}
-else document.getElementById('qrMsg').textContent=d.error||'QR error';}catch(e){document.getElementById('qrMsg').textContent='Network error';}
-this.disabled=false;};
-</script>
-<style>
-/* professional minimal */
-section:not(#pair):not(.hero),footer,.features,.stats{display:none!important}
-.hero{padding:40px 16px 10px!important}.hero-image{display:none!important}
-body{background:#0b1220!important}
-.pair-box{max-width:480px;margin:auto;background:#111c2e!important;border:1px solid #22344d!important;border-radius:20px!important;box-shadow:0 24px 60px rgba(0,0,0,.45)!important}
-h1,.glow-text{background:none!important;color:#fff!important;-webkit-text-fill-color:#fff!important;font-size:44px!important}
-.btn-primary,.generate-btn{background:#25d366!important;color:#06281a!important;border-radius:14px!important;box-shadow:none!important}
-nav,.navbar,.header{background:#0b1220!important;border-bottom:1px solid #22344d!important}
-</style></body>
-</html>
+const $=id=>document.getElementById(id);let poll=null;
+fetch('/api/status').then(r=>r.json()).then(d=>{if(d.status==='online'){$('dot').classList.add('on');$('srv').textContent='Server Online';}}).catch(()=>$('srv').textContent='Server Offline');
+function tab(t){$('tabCode').classList.toggle('active',t==='code');$('tabQr').classList.toggle('active',t==='qr');$('paneCode').classList.toggle('hidden',t!=='code');$('paneQr').classList.toggle('hidden',t!=='qr');setMsg('');}
+function setMsg(t,c){$('msg').textContent=t;$('msg').className='msg '+(c||'');}
+async function jpost(u,b){const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})});const d=await r.json().catch(()=>({}));if(!r.ok||d.ok===false)throw new Error(d.error||'Server error');return d;}
+function watch(id){clearInterval(poll);poll=setInterval(async()=>{try{const s=await (await fetch('/session/'+id+'/status')).json();if(s.status==='open'){clearInterval(poll);setMsg('✅ Pair ho gaya! SESSION_ID WhatsApp par bhej diya hai.','ok');}}catch(e){}},4000);}
+async function genCode(){
+ const phone=$('phone').value.replace(/[^0-9]/g,'');
+ if(phone.length!==10||phone[0]!=='3'){setMsg('Sahi 10 digit number likho, 3 se shuru ho.','err');return;}
+ const b=$('genBtn');b.disabled=true;b.textContent='Code ban raha hai…';setMsg('');
+ try{
+  const s=await jpost('/session',{});
+  const d=await jpost('/session/'+s.sessionId+'/pair',{phoneNumber:'92'+phone});
+  $('codeText').textContent=d.code;$('codeBox').style.display='block';
+  setMsg('Code ready hai, foran lagao — purana code cancel ho jata hai.','ok');watch(s.sessionId);
+ }catch(e){setMsg(e.message==='Failed to fetch'?'Network error, dobara try karo.':e.message,'err');}
+ b.disabled=false;b.textContent='Generate Pair Code';
+}
+$('codeText').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($('codeText').textContent);setMsg('Code copy ho gaya.','ok');};
+async function genQr(){
+ const b=$('qrBtn');b.disabled=true;b.textContent='QR ban raha hai…';setMsg('');
+ try{
+  const s=await jpost('/session',{});
+  let qr=null;
+  for(let i=0;i<24&&!qr;i++){const d=await (await fetch('/session/'+s.sessionId+'/qr')).json().catch(()=>({}));qr=d.qr;if(!qr)await new Promise(r=>setTimeout(r,700));}
+  if(!qr)throw new Error('QR ready nahi hua, dobara try karo.');
+  const box=$('qrBox');box.innerHTML='';box.style.display='block';new QRCode(box,{text:qr,width:250,height:250});
+  setMsg('QR scan karo, jaldi — ye refresh hota rehta hai.','ok');watch(s.sessionId);
+  let last=qr;const qp=setInterval(async()=>{try{const d=await (await fetch('/session/'+s.sessionId+'/qr')).json();if(d.qr&&d.qr!==last){last=d.qr;box.innerHTML='';new QRCode(box,{text:last,width:250,height:250});}}catch(e){}},5000);
+  setTimeout(()=>clearInterval(qp),180000);
+ }catch(e){setMsg(e.message,'err');}
+ b.disabled=false;b.textContent='QR Generate Karo';
+}
+(function(){let ctx,timer,on=false;const notes=[261.63,329.63,392,523.25,392,329.63];let i=0;
+function tone(f){const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.07,ctx.currentTime+.05);g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.9);o.connect(g).connect(ctx.destination);o.start();o.stop(ctx.currentTime+1);}
+$('sound').onclick=function(){if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();if(on){clearInterval(timer);on=false;this.textContent='▶ Sound';}else{ctx.resume();tone(notes[i++%notes.length]);timer=setInterval(()=>tone(notes[i++%notes.length]),700);on=true;this.textContent='⏸ Sound';}};})();
+</script></body></html>

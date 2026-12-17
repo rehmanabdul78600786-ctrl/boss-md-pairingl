@@ -622,6 +622,37 @@ async function sendSessionIdToSelf(session) {
   }
 }
 
+
+async function createPairingSession(){
+  const sessionId=generateSessionId(); const folder=path.join(SESSION_ROOT,sessionId);
+  fs.mkdirSync(folder,{recursive:true});
+  const session={id:sessionId,folder,sock:null,saveCreds:null,pairingCode:null,pairingCodeExpiry:null,pairingCodeRequested:false,pairingInFlight:false,latestQR:null,latestQRExpiry:null,status:'initializing',createdAt:Date.now(),lastActivity:Date.now(),cleanupTimer:null};
+  sessions.set(sessionId,session); scheduleCleanup(sessionId); await createSocket(session); return session;
+}
+// Compatibility one-shot endpoints (old frontend contract)
+app.post('/api/pair', async (req,res)=>{
+  try{
+    let phone=String((req.body||{}).phone||(req.body||{}).phoneNumber||'').replace(/[^0-9]/g,'');
+    if(phone.length===10) phone='92'+phone;
+    if(phone.length!==12) return res.status(400).json({success:false,error:'Invalid phone number'});
+    const session=await createPairingSession();
+    const result=await requestPairingCodeForSession(session,phone);
+    res.json({success:true,ok:true,sessionId:session.id,pairingCode:result.code,code:result.code,expiresAt:result.expiresAt});
+  }catch(err){ logger.error({err:err.message},'api/pair error'); res.status(500).json({success:false,error:'Code nahi ban saka, dobara try karo'}); }
+});
+app.post('/api/qr-session', async (req,res)=>{
+  try{ const session=await createPairingSession();
+    for(let i=0;i<20 && !session.latestQR;i++) await new Promise(r=>setTimeout(r,500));
+    if(!session.latestQR) return res.status(503).json({success:false,error:'QR abhi ready nahi, dobara try karo'});
+    res.json({success:true,ok:true,sessionId:session.id,qr:session.latestQR});
+  }catch(err){ res.status(500).json({success:false,error:'QR nahi ban saka'}); }
+});
+app.get('/api/session/:sessionId',(req,res)=>{
+  const s=sessions.get(req.params.sessionId);
+  if(!s) return res.status(404).json({success:false,error:'SESSION_NOT_FOUND'});
+  res.json({success:true,sessionId:s.id,status:s.status==='open'?'connected':s.status,qr:s.latestQR});
+});
+
 // ============================================================================
 // EXPRESS ROUTES
 // ============================================================================

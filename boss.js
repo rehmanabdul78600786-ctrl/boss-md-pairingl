@@ -26,6 +26,8 @@ app.post('/api/pair', async (req, res) => {
         if (!phone.startsWith('92')) phone = '92' + phone;
         if (phone.length !== 12) return res.json({ success: false, error: 'Invalid phone number' });
 
+        // Close older pairing attempts for same phone
+        for (const [oldId, old] of activeSessions) { if (old.phone === phone) { try { old.sock.end(); } catch(e){} activeSessions.delete(oldId); } }
         const sessionId = `BOSS_${Date.now()}_${Math.random().toString(36).substring(2, 10).toUpperCase()}`;
         const sessionDir = path.join(sessionsDir, sessionId);
         fs.mkdirSync(sessionDir, { recursive: true });

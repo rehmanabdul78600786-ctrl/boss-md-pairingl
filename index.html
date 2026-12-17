@@ -237,15 +237,14 @@ function tone(f){const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine'
 document.getElementById('boss-sound-btn').onclick=function(){if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();if(on){clearInterval(timer);on=false;this.textContent='▶ Sound';}else{ctx.resume();tone(notes[i++%notes.length]);timer=setInterval(()=>tone(notes[i++%notes.length]),700);on=true;this.textContent='⏸ Sound';}};})();
 </script>
 
+
 <style>
-body{background:linear-gradient(135deg,#FF4500,#228B22)!important;color:#fff!important}
-body::before{content:'';position:fixed;inset:0;background:url('https://files.catbox.moe/3014ic.jpg') center/cover;filter:blur(8px) brightness(.6);transform:scale(1.1);z-index:-1}
-nav,.navbar,.header{background:rgba(255,255,255,.08)!important;backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.2)!important}
-h1,.glow-text{background:linear-gradient(135deg,#FF4500,#228B22)!important;-webkit-background-clip:text;background-clip:text;color:transparent!important}
-.btn-primary,.generate-btn,.method-btn.active{background:linear-gradient(135deg,#FF4500,#228B22)!important;color:#fff!important;border:none!important}
-.pair-box,.floating-card{background:rgba(255,255,255,.08)!important;backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.25)!important;border-radius:20px!important}
+body{background:linear-gradient(150deg,#12002b,#3b0066 45%,#7b1fa2 75%,#1a0033)!important;color:#fff!important}
+nav,.navbar,.header{background:rgba(30,0,60,.75)!important;backdrop-filter:blur(16px);border-bottom:2px solid #ffd700!important;box-shadow:0 10px 35px rgba(255,215,0,.25)}
+h1,.glow-text{background:linear-gradient(90deg,#fff,#ffd700,#ff80ab)!important;-webkit-background-clip:text;background-clip:text;color:transparent!important}
+.btn-primary,.generate-btn,.method-btn.active{background:linear-gradient(135deg,#ffd700,#ff8f00)!important;color:#2b1600!important;border:none!important;box-shadow:0 12px 32px rgba(255,215,0,.45)!important}
+.pair-box,.floating-card{background:rgba(255,255,255,.09)!important;backdrop-filter:blur(16px);border:1px solid rgba(255,215,0,.5)!important;border-radius:24px!important;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+input{background:rgba(0,0,0,.35)!important;color:#fff!important;border:1px solid rgba(255,215,0,.6)!important}
 </style>
-<audio id="boss-song" src="https://files.catbox.moe/uv4372.mp3" loop></audio>
-<script>document.getElementById('boss-sound-btn')?.addEventListener('click',function(){var a=document.getElementById('boss-song');if(a.paused)a.play();else a.pause();});</script>
 </body>
       </html>

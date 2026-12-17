@@ -895,5 +895,15 @@ h1,.glow-text{background:linear-gradient(90deg,#fff,#00e5ff,#69f0ae)!important;-
 .pair-box,.floating-card{background:rgba(255,255,255,.07)!important;backdrop-filter:blur(16px);border:1px solid rgba(0,229,255,.4)!important;border-radius:24px!important}
 input{background:rgba(0,0,0,.4)!important;color:#fff!important;border:1px solid rgba(0,229,255,.55)!important}
 </style>
+
+<div style="text-align:center;margin:18px"><button id="qrBtn" class="generate-btn">QR se Pair karo</button><div id="qrBox" style="display:none;background:#fff;padding:16px;border-radius:16px;margin:16px auto;width:fit-content"></div><p id="qrMsg"></p></div>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs2@0.0.2/qrcode.min.js"></script>
+<script>
+document.getElementById('qrBtn').onclick=async function(){this.disabled=true;document.getElementById('qrMsg').textContent='QR ban raha hai...';
+try{const r=await fetch('/api/qr-session',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});const d=await r.json();
+if(d.success){const box=document.getElementById('qrBox');box.innerHTML='';box.style.display='block';new QRCode(box,{text:d.qr,width:260,height:260});document.getElementById('qrMsg').textContent='WhatsApp Linked Devices se ye QR scan karo, jaldi karo.';}
+else document.getElementById('qrMsg').textContent=d.error||'QR error';}catch(e){document.getElementById('qrMsg').textContent='Network error';}
+this.disabled=false;};
+</script>
 </body>
 </html>

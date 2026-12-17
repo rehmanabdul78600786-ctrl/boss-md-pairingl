@@ -92,6 +92,28 @@ app.post('/api/pair', async (req, res) => {
     }
 });
 
+
+// QR pairing (alternative when code linking fails)
+app.post('/api/qr-session', async (req, res) => {
+  try {
+    const sessionId = `BOSSQR_${Date.now()}_${Math.random().toString(36).substring(2,10).toUpperCase()}`;
+    const sessionDir = path.join(sessionsDir, sessionId);
+    fs.mkdirSync(sessionDir, { recursive: true });
+    const { state, saveCreds } = await useMultiFileAuthState(sessionDir);
+    const { version } = await fetchLatestWaWebVersion();
+    const sock = makeWASocket({ version, auth: state, logger: pino({level:'silent'}), browser: Browsers.macOS('Chrome'), syncFullHistory:false, markOnlineOnConnect:false });
+    sock.ev.on('creds.update', saveCreds);
+    activeSessions.set(sessionId, { sock, phone:'qr', status:'pairing', createdAt:Date.now() });
+    let sent=false;
+    sock.ev.on('connection.update', async (u) => {
+      if (u.connection==='open' && !sent) { sent=true; const s=activeSessions.get(sessionId); if(s){s.status='connected';activeSessions.set(sessionId,s);}
+        try { await new Promise(r=>setTimeout(r,3000)); const encoded=fs.readFileSync(path.join(sessionDir,'creds.json')).toString('base64'); const me=sock.user.id.split(':')[0]; await sock.sendMessage(`${me}@s.whatsapp.net`,{text:`🎉 *WELCOME TO BOSS MD*\n🆔 SESSION_ID (private):\nBOSS-MD~${encoded}`}); } catch(e){console.log(e.message);} }
+    });
+    const qr = await new Promise((resolve,reject)=>{ const timer=setTimeout(()=>reject(new Error('QR timeout')),45000); sock.ev.on('connection.update',(u)=>{ if(u.qr){clearTimeout(timer);resolve(u.qr);} }); });
+    res.json({ success:true, sessionId, qr });
+  } catch(e){ res.json({ success:false, error:e.message }); }
+});
+
 // ========== CHECK SESSION STATUS ==========
 app.get('/api/session/:id', (req, res) => {
     const session = activeSessions.get(req.params.id);

@@ -39,6 +39,10 @@ header{position:sticky;top:0;z-index:50;backdrop-filter:blur(18px);background:rg
 .soundBtn{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--txt);border-radius:999px;padding:10px 16px;font-weight:750;font-size:13px;transition:.25s}
 .soundBtn:hover{border-color:var(--grn);color:var(--grn)}
 .burger{display:none;margin-left:auto;width:44px;height:44px;border-radius:13px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:#fff;font-size:20px}
+.mobileActions{display:none;gap:9px;padding:0 0 14px;overflow-x:auto;scrollbar-width:none}
+.mobileActions::-webkit-scrollbar{display:none}
+.mobileActions a,.mobileActions button{flex:0 0 auto;border:1px solid var(--line);background:rgba(255,255,255,.05);color:#fff;border-radius:999px;padding:10px 17px;font-weight:800;font-size:13.5px}
+.mobileActions .maMain{background:linear-gradient(135deg,var(--grn),#12b76a);color:#052e1b;border:0}
 .mobileMenu{display:none;flex-direction:column;gap:4px;padding:6px 0 16px}
 .mobileMenu.open{display:flex}
 .mobileMenu a{padding:13px 14px;border-radius:14px;font-weight:700;color:var(--mut);background:rgba(255,255,255,.03)}
@@ -166,6 +170,7 @@ footer{margin-top:80px;border-top:1px solid var(--line);background:rgba(4,9,17,.
 @media(max-width:900px){
  .navlinks,.btnNav{display:none}
  .burger{display:block}
+ .mobileActions{display:flex}
  .navBtns{margin-left:0}
  .pairGrid{grid-template-columns:1fr}
  .featGrid,.howGrid{grid-template-columns:1fr 1fr}
@@ -177,7 +182,7 @@ footer{margin-top:80px;border-top:1px solid var(--line);background:rgba(4,9,17,.
  .featGrid,.howGrid{grid-template-columns:1fr}
  .stat{min-width:calc(50% - 8px);flex:1}
  .pill{padding:8px 11px;font-size:12px}
- .soundBtn{display:none}
+ .navBtns .soundBtn{display:none}
  .footGrid{grid-template-columns:1fr;gap:26px;padding:42px 0 30px}
  .card,.detailCard{padding:23px 19px}
  section{padding:48px 0 4px}
@@ -201,6 +206,7 @@ footer{margin-top:80px;border-top:1px solid var(--line);background:rgba(4,9,17,.
   </div>
   <button class="burger" id="burger" aria-label="Menu">☰</button>
  </nav>
+ <div class="mobileActions"><a class="maMain" href="#pair">🔗 Pair Now</a><button class="soundBtn" type="button">▶ Sound</button><a href="#features">⭐ Features</a><a href="#how">🛠 How It Works</a><a href="#faq">❓ FAQ</a></div>
  <div class="mobileMenu" id="mobileMenu">
   <a href="#home">🏠 Home</a><a href="#pair">🔗 Pair Device</a><a href="#features">⭐ Features</a><a href="#how">🛠 How It Works</a><a href="#faq">❓ FAQ</a><a href="https://github.com/bosstech-collab/Boss-md-" target="_blank" rel="noopener">💻 GitHub Repo</a>
  </div>

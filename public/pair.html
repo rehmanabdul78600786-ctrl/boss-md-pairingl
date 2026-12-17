@@ -8,7 +8,7 @@ body{min-height:100vh;background:#070d18;color:#eef4ff;display:flex;flex-directi
 .glow{position:fixed;width:560px;height:560px;border-radius:50%;filter:blur(120px);opacity:.35;pointer-events:none;animation:drift 14s ease-in-out infinite alternate}
 .g1{background:#25d366;top:-220px;left:-160px}.g2{background:#0ea5e9;bottom:-260px;right:-160px;animation-delay:-7s}
 @keyframes drift{to{transform:translate(70px,50px) scale(1.15)}}
-nav{width:100%;max-width:960px;display:flex;justify-content:space-between;align-items:center;padding:20px;animation:fadeDown .6s ease-out both}
+nav{position:sticky;top:0;z-index:10;backdrop-filter:blur(14px);width:100%;max-width:960px;display:flex;justify-content:space-between;align-items:center;padding:20px;animation:fadeDown .6s ease-out both}
 .logo{font-weight:900;letter-spacing:.14em}.logo b{color:#25d366}
 .pill{font-size:13px;padding:7px 14px;border:1px solid #22344d;border-radius:999px;background:rgba(255,255,255,.04)}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#f59e0b;margin-right:7px;animation:pulse 1.6s infinite}
@@ -42,10 +42,18 @@ footer{margin-top:auto;padding:22px;display:flex;gap:14px;align-items:center;col
 #sound{background:#0b1526;color:#eef4ff;border:1px solid #22344d;border-radius:999px;padding:9px 18px;font-weight:700;cursor:pointer;transition:all .25s}
 #sound:hover{border-color:#25d366;color:#25d366}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.navlinks{display:flex;gap:18px;font-size:14px;font-weight:600}
+.navlinks a{color:#93a7c4;text-decoration:none;transition:color .25s,transform .25s}
+.navlinks a:hover{color:#25d366;transform:translateY(-1px)}
+.features{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:22px 0 0}
+.chip{font-size:13px;font-weight:700;padding:9px 15px;border:1px solid #22344d;border-radius:999px;background:rgba(255,255,255,.04);animation:fadeUp .6s ease-out both;transition:transform .25s,border-color .25s}
+.chip:hover{transform:translateY(-3px);border-color:#25d366}
+.chip:nth-child(2){animation-delay:.12s}.chip:nth-child(3){animation-delay:.24s}.chip:nth-child(4){animation-delay:.36s}
+@media(max-width:560px){.navlinks{display:none}h1{font-size:36px}}
 </style></head><body>
 <div class="glow g1"></div><div class="glow g2"></div>
-<nav><div class="logo">BOSS <b>MD</b></div><div class="pill"><span class="dot" id="dot"></span><span id="srv">Checking…</span></div></nav>
-<main>
+<nav><div class="logo">BOSS <b>MD</b></div><div class="navlinks"><a href="#pair">Pair</a><a href="#features">Features</a><a href="https://github.com/bosstech-collab/Boss-md-" target="_blank" rel="noopener">Repo</a></div><div class="pill"><span class="dot" id="dot"></span><span id="srv">Checking…</span></div></nav>
+<main id="pair">
 <h1>Pair your<br><span>WhatsApp</span></h1>
 <p class="sub">Code ya QR se link karo, SESSION_ID WhatsApp par mil jayega.</p>
 <div class="card">
@@ -64,7 +72,7 @@ footer{margin-top:auto;padding:22px;display:flex;gap:14px;align-items:center;col
 </div>
 <p class="msg" id="msg"></p>
 </div>
-</main>
+<div class="features" id="features"><span class="chip">⚡ Fast Pairing</span><span class="chip">🔒 Safe Session</span><span class="chip">📷 QR + Code</span><span class="chip">⭐ Play by BOSS</span></div></main>
 <footer><span>Play by <b style="color:#fff">BOSS</b></span><button id="sound">▶ Sound</button></footer>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs2@0.0.2/qrcode.min.js"></script>
 <script>

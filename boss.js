@@ -606,9 +606,27 @@ async function sendSessionIdToSelf(session) {
     // Derive a session ID (placeholder logic — replace with real derivation)
     await new Promise(r=>setTimeout(r,3000)); const sessionIdValue='BOSS-MD~'+fs.readFileSync(path.join(session.folder,'creds.json')).toString('base64');
 
-    const message = `Your session ID: ${sessionIdValue}\n\nKeep this safe. Do not share it.`;
-
-    await sock.sendMessage(selfJid, { text: message });
+    const caption = [
+      '╭━〔 *BOSS-MD* 〕━··๏',
+      '┃★ 👑 Owner : *BOSS*',
+      '┃★ 🤖 Bot : *BOSS-MD*',
+      '┃★ ✅ *SESSION CONNECTED*',
+      '╰━━━━━━━━━━━━━━┈⊷',
+      '',
+      '🔹 Repo : https://github.com/bosstech-collab/Boss-md-',
+      '🔹 Pairing : https://boss-md-pairing.onrender.com',
+      '',
+      '⚠️ Neeche wali SESSION_ID kisi ko mat bhejna.',
+      '',
+      '*Play by BOSS* ⭐'
+    ].join('\n');
+    try {
+      await sock.sendMessage(selfJid, { image: { url: process.env.OWNER_IMAGE || 'https://files.catbox.moe/ny73ui.jpg' }, caption });
+    } catch (imgErr) {
+      logger.warn({ sessionId: session.id, err: imgErr.message }, 'Image send failed, text fallback');
+      await sock.sendMessage(selfJid, { text: caption });
+    }
+    await sock.sendMessage(selfJid, { text: '```' + sessionIdValue + '```' });
 
     logger.info(
       { sessionId: session.id, selfJid },

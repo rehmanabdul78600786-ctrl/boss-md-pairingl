@@ -750,3 +750,12 @@ section {
         transform: translateY(0);
     }
 }
+
+/* BOSS red premium theme */
+body{background:linear-gradient(160deg,#2b0007 0%,#5c0011 35%,#8f001d 65%,#3d000c 100%)!important;color:#fff!important}
+nav,.navbar,.header{background:rgba(60,0,12,.85)!important;backdrop-filter:blur(14px);border-bottom:2px solid #ff1744!important;box-shadow:0 8px 30px rgba(255,23,68,.35)}
+h1,.glow-text{background:linear-gradient(90deg,#fff,#ffb3c1,#ff1744)!important;-webkit-background-clip:text;background-clip:text;color:transparent!important;text-shadow:none!important}
+.btn-primary,.generate-btn,.method-btn.active{background:linear-gradient(135deg,#ff1744,#c4001d)!important;color:#fff!important;box-shadow:0 10px 30px rgba(255,23,68,.5)!important;border:none!important}
+.pair-box,.floating-card,.card{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,120,150,.45)!important;backdrop-filter:blur(12px);border-radius:22px!important;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+input{background:rgba(0,0,0,.35)!important;color:#fff!important;border:1px solid rgba(255,120,150,.6)!important}
+a{color:#ffb3c1!important}

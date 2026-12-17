@@ -5,20 +5,22 @@
 <style>
 *{box-sizing:border-box;margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 body{min-height:100vh;background:#070d18;color:#eef4ff;display:flex;flex-direction:column;align-items:center;overflow-x:hidden}
-.glow{position:fixed;width:560px;height:560px;border-radius:50%;filter:blur(120px);opacity:.35;pointer-events:none;animation:drift 14s ease-in-out infinite alternate}
-.g1{background:#25d366;top:-220px;left:-160px}.g2{background:#0ea5e9;bottom:-260px;right:-160px;animation-delay:-7s}
+.glow{position:fixed;width:560px;height:560px;border-radius:50%;filter:blur(120px);opacity:.35;pointer-events:none;will-change:transform}
+.g1{background:#25d366;top:-220px;left:-160px}.g2{background:#0ea5e9;bottom:-260px;right:-160px}
 @keyframes drift{to{transform:translate(70px,50px) scale(1.15)}}
-nav{position:sticky;top:0;z-index:10;backdrop-filter:blur(14px);width:100%;max-width:960px;display:flex;justify-content:space-between;align-items:center;padding:20px;animation:fadeDown .6s ease-out both}
+nav{position:sticky;top:0;z-index:10;backdrop-filter:blur(14px);width:100%;max-width:960px;display:flex;justify-content:space-between;align-items:center;padding:20px}
 .logo{font-weight:900;letter-spacing:.14em}.logo b{color:#25d366}
 .pill{font-size:13px;padding:7px 14px;border:1px solid #22344d;border-radius:999px;background:rgba(255,255,255,.04)}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#f59e0b;margin-right:7px;animation:pulse 1.6s infinite}
 .dot.on{background:#25d366}@keyframes pulse{50%{opacity:.35}}
-main{width:100%;max-width:480px;padding:10px 18px 40px;animation:fadeUp .7s .1s ease-out both}
+main{width:100%;max-width:480px;padding:10px 18px 40px}
 @keyframes fadeUp{from{opacity:0;transform:translateY(26px)}}@keyframes fadeDown{from{opacity:0;transform:translateY(-18px)}}
 h1{font-size:42px;line-height:1.08;text-align:center;letter-spacing:-.02em}
-h1 span{background:linear-gradient(90deg,#25d366,#38bdf8);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1 .line{display:inline-block;will-change:transform,opacity}
+h1 .grad{background:linear-gradient(90deg,#25d366,#38bdf8,#25d366);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite}
+@keyframes shine{to{background-position:200% 0}}
 .sub{text-align:center;color:#93a7c4;margin:12px 0 26px;font-size:15px}
-.card{background:rgba(17,28,46,.82);backdrop-filter:blur(16px);border:1px solid #22344d;border-radius:24px;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.card{background:linear-gradient(160deg,rgba(23,38,62,.92),rgba(13,23,40,.88));backdrop-filter:blur(16px);border:1px solid rgba(56,189,248,.22);border-radius:24px;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.07);will-change:transform;transform-style:preserve-3d}
 .tabs{display:flex;background:#0b1526;border-radius:14px;padding:5px;margin-bottom:22px}
 .tabs button{flex:1;padding:12px;border:0;border-radius:10px;background:transparent;color:#93a7c4;font-weight:700;cursor:pointer;transition:all .3s}
 .tabs button.active{background:#25d366;color:#06281a;transform:translateY(-1px)}
@@ -32,11 +34,11 @@ input:focus{border-color:#25d366;box-shadow:0 0 0 4px rgba(37,211,102,.15)}
 .btn:active:not(:disabled){transform:scale(.98)}.btn:disabled{opacity:.55;cursor:wait}
 .msg{text-align:center;margin-top:16px;font-size:14px;color:#93a7c4;min-height:20px}
 .msg.err{color:#fb7185}.msg.ok{color:#25d366}
-.code{display:none;text-align:center;margin-top:18px;animation:pop .45s cubic-bezier(.2,1.6,.4,1) both}
+.code{display:none;text-align:center;margin-top:18px}
 @keyframes pop{from{opacity:0;transform:scale(.8)}}
 .code .big{font-size:38px;font-weight:900;letter-spacing:.22em;background:#0b1526;border:1px dashed #25d366;border-radius:16px;padding:18px 6px;cursor:pointer}
 .steps{margin-top:20px;color:#93a7c4;font-size:14px;line-height:1.9;padding-left:20px}
-#qrBox{display:none;background:#fff;padding:16px;border-radius:18px;margin:18px auto 4px;width:fit-content;animation:pop .45s both}
+#qrBox{display:none;background:#fff;padding:16px;border-radius:18px;margin:18px auto 4px;width:fit-content}
 .hidden{display:none}
 footer{margin-top:auto;padding:22px;display:flex;gap:14px;align-items:center;color:#93a7c4;font-size:14px}
 #sound{background:#0b1526;color:#eef4ff;border:1px solid #22344d;border-radius:999px;padding:9px 18px;font-weight:700;cursor:pointer;transition:all .25s}
@@ -46,15 +48,18 @@ footer{margin-top:auto;padding:22px;display:flex;gap:14px;align-items:center;col
 .navlinks a{color:#93a7c4;text-decoration:none;transition:color .25s,transform .25s}
 .navlinks a:hover{color:#25d366;transform:translateY(-1px)}
 .features{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:22px 0 0}
-.chip{font-size:13px;font-weight:700;padding:9px 15px;border:1px solid #22344d;border-radius:999px;background:rgba(255,255,255,.04);animation:fadeUp .6s ease-out both;transition:transform .25s,border-color .25s}
+.chip{font-size:13px;font-weight:700;padding:9px 15px;border:1px solid #22344d;border-radius:999px;background:rgba(255,255,255,.04);transition:border-color .25s;will-change:transform}
 .chip:hover{transform:translateY(-3px);border-color:#25d366}
-.chip:nth-child(2){animation-delay:.12s}.chip:nth-child(3){animation-delay:.24s}.chip:nth-child(4){animation-delay:.36s}
+::selection{background:#25d366;color:#06281a}
+.btn{position:relative;overflow:hidden}
+.btn::after{content:'';position:absolute;top:0;left:-80%;width:50%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);transition:left .55s ease}
+.btn:hover:not(:disabled)::after{left:130%}
 @media(max-width:560px){.navlinks{display:none}h1{font-size:36px}}
 </style></head><body>
 <div class="glow g1"></div><div class="glow g2"></div>
 <nav><div class="logo">BOSS <b>MD</b></div><div class="navlinks"><a href="#pair">Pair</a><a href="#features">Features</a><a href="https://github.com/bosstech-collab/Boss-md-" target="_blank" rel="noopener">Repo</a></div><div class="pill"><span class="dot" id="dot"></span><span id="srv">Checking…</span></div></nav>
 <main id="pair">
-<h1>Pair your<br><span>WhatsApp</span></h1>
+<h1><span class="line">Pair your</span><br><span class="line grad">WhatsApp</span></h1>
 <p class="sub">Code ya QR se link karo, SESSION_ID WhatsApp par mil jayega.</p>
 <div class="card">
 <div class="tabs"><button id="tabCode" class="active" onclick="tab('code')">Pair Code</button><button id="tabQr" onclick="tab('qr')">QR Code</button></div>
@@ -75,10 +80,13 @@ footer{margin-top:auto;padding:22px;display:flex;gap:14px;align-items:center;col
 <div class="features" id="features"><span class="chip">⚡ Fast Pairing</span><span class="chip">🔒 Safe Session</span><span class="chip">📷 QR + Code</span><span class="chip">⭐ Play by BOSS</span></div></main>
 <footer><span>Play by <b style="color:#fff">BOSS</b></span><button id="sound">▶ Sound</button></footer>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs2@0.0.2/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);let poll=null;
+const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function popIn(sel){if(window.gsap&&!reducedMotion)gsap.fromTo(sel,{opacity:0,y:14,scale:.96},{opacity:1,y:0,scale:1,duration:.5,ease:'back.out(1.7)',clearProps:'scale'});}
 fetch('/api/status').then(r=>r.json()).then(d=>{if(d.status==='online'){$('dot').classList.add('on');$('srv').textContent='Server Online';}}).catch(()=>$('srv').textContent='Server Offline');
-function tab(t){$('tabCode').classList.toggle('active',t==='code');$('tabQr').classList.toggle('active',t==='qr');$('paneCode').classList.toggle('hidden',t!=='code');$('paneQr').classList.toggle('hidden',t!=='qr');setMsg('');}
+function tab(t){$('tabCode').classList.toggle('active',t==='code');$('tabQr').classList.toggle('active',t==='qr');$('paneCode').classList.toggle('hidden',t!=='code');$('paneQr').classList.toggle('hidden',t!=='qr');setMsg('');popIn(t==='code'?'#paneCode':'#paneQr');}
 function setMsg(t,c){$('msg').textContent=t;$('msg').className='msg '+(c||'');}
 async function jpost(u,b){const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})});const d=await r.json().catch(()=>({}));if(!r.ok||d.ok===false)throw new Error(d.error||'Server error');return d;}
 function watch(id){clearInterval(poll);poll=setInterval(async()=>{try{const s=await (await fetch('/session/'+id+'/status')).json();if(s.status==='open'){clearInterval(poll);setMsg('✅ Pair ho gaya! SESSION_ID WhatsApp par bhej diya hai.','ok');}}catch(e){}},4000);}
@@ -89,7 +97,7 @@ async function genCode(){
  try{
   const s=await jpost('/session',{});
   const d=await jpost('/session/'+s.sessionId+'/pair',{phoneNumber:'92'+phone});
-  $('codeText').textContent=d.code;$('codeBox').style.display='block';
+  $('codeText').textContent=d.code;$('codeBox').style.display='block';popIn('#codeBox');
   setMsg('Code ready hai, foran lagao — purana code cancel ho jata hai.','ok');watch(s.sessionId);
  }catch(e){setMsg(e.message==='Failed to fetch'?'Network error, dobara try karo.':e.message,'err');}
  b.disabled=false;b.textContent='Generate Pair Code';
@@ -102,7 +110,7 @@ async function genQr(){
   let qr=null;
   for(let i=0;i<24&&!qr;i++){const d=await (await fetch('/session/'+s.sessionId+'/qr')).json().catch(()=>({}));qr=d.qr;if(!qr)await new Promise(r=>setTimeout(r,700));}
   if(!qr)throw new Error('QR ready nahi hua, dobara try karo.');
-  const box=$('qrBox');box.innerHTML='';box.style.display='block';new QRCode(box,{text:qr,width:250,height:250});
+  const box=$('qrBox');box.innerHTML='';box.style.display='block';new QRCode(box,{text:qr,width:250,height:250});popIn('#qrBox');
   setMsg('QR scan karo, jaldi — ye refresh hota rehta hai.','ok');watch(s.sessionId);
   let last=qr;const qp=setInterval(async()=>{try{const d=await (await fetch('/session/'+s.sessionId+'/qr')).json();if(d.qr&&d.qr!==last){last=d.qr;box.innerHTML='';new QRCode(box,{text:last,width:250,height:250});}}catch(e){}},5000);
   setTimeout(()=>clearInterval(qp),180000);
@@ -112,4 +120,26 @@ async function genQr(){
 (function(){let ctx,timer,on=false;const notes=[261.63,329.63,392,523.25,392,329.63];let i=0;
 function tone(f){const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.07,ctx.currentTime+.05);g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.9);o.connect(g).connect(ctx.destination);o.start();o.stop(ctx.currentTime+1);}
 $('sound').onclick=function(){if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();if(on){clearInterval(timer);on=false;this.textContent='▶ Sound';}else{ctx.resume();tone(notes[i++%notes.length]);timer=setInterval(()=>tone(notes[i++%notes.length]),700);on=true;this.textContent='⏸ Sound';}};})();
+
+(function(){
+ if(!window.gsap||reducedMotion)return;
+ const tl=gsap.timeline({defaults:{ease:'power3.out'}});
+ tl.from('nav',{y:-26,opacity:0,duration:.65})
+   .from('h1 .line',{y:44,opacity:0,duration:.75,stagger:.13},'-=.35')
+   .from('.sub',{y:20,opacity:0,duration:.55},'-=.45')
+   .from('.card',{y:36,opacity:0,scale:.98,duration:.7},'-=.35')
+   .from('.chip',{y:18,opacity:0,scale:.9,duration:.5,stagger:.09,ease:'back.out(1.8)'},'-=.4')
+   .from('footer',{y:16,opacity:0,duration:.5},'-=.3')
+   .add(function(){gsap.to('.chip',{y:-4,duration:1.8,ease:'sine.inOut',yoyo:true,repeat:-1,stagger:.22});});
+ gsap.to('.g1',{x:80,y:55,scale:1.15,duration:9,ease:'sine.inOut',yoyo:true,repeat:-1});
+ gsap.to('.g2',{x:-70,y:-50,scale:1.12,duration:11,ease:'sine.inOut',yoyo:true,repeat:-1});
+ if(window.matchMedia('(pointer:fine)').matches){
+  const card=document.querySelector('.card');
+  const rx=gsap.quickTo(card,'rotationX',{duration:.45,ease:'power3.out'});
+  const ry=gsap.quickTo(card,'rotationY',{duration:.45,ease:'power3.out'});
+  gsap.set(card,{transformPerspective:900});
+  card.addEventListener('mousemove',function(e){const r=card.getBoundingClientRect();ry(((e.clientX-r.left)/r.width-.5)*5);rx(-((e.clientY-r.top)/r.height-.5)*5);});
+  card.addEventListener('mouseleave',function(){rx(0);ry(0);});
+ }
+})();
 </script></body></html>

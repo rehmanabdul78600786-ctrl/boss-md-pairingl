@@ -481,7 +481,7 @@ async function requestPairingCodeForSession(session, rawPhoneNumber) {
     // In Baileys 7.2.3, requestPairingCode may throw "Connection Closed"
     // if called before the Noise handshake finishes.
     // We wait for either the socket to be open or a short grace period.
-    await waitForHandshakeReady(sock, 10000);
+    if (!session.latestQR) await new Promise(r=>setTimeout(r,1500)); // old working site flow
 
     // Call requestPairingCode with the normalized digits-only number
     const code = await sock.requestPairingCode(normalized);

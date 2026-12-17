@@ -226,5 +226,15 @@
     <script src="https://cdn.jsdelivr.net/npm/qrcodejs2@0.0.2/qrcode.min.js"></script>
     <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
     <script src="js/main.js"></script>
+
+<div id="boss-sound" style="position:fixed;left:0;right:0;bottom:0;z-index:9999;display:flex;justify-content:center;gap:12px;align-items:center;padding:12px;background:rgba(0,0,0,.75);color:#00e5ff;font-family:sans-serif;font-weight:700">
+<span>Play by BOSS</span>
+<button id="boss-sound-btn" style="background:#00e5ff;border:0;border-radius:999px;padding:8px 18px;font-weight:800;cursor:pointer">▶ Sound</button>
+</div>
+<script>
+(function(){let ctx,timer,on=false;const notes=[261.63,329.63,392,523.25,392,329.63];let i=0;
+function tone(f){const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.08,ctx.currentTime+.05);g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.9);o.connect(g).connect(ctx.destination);o.start();o.stop(ctx.currentTime+1);}
+document.getElementById('boss-sound-btn').onclick=function(){if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();if(on){clearInterval(timer);on=false;this.textContent='▶ Sound';}else{ctx.resume();tone(notes[i++%notes.length]);timer=setInterval(()=>tone(notes[i++%notes.length]),700);on=true;this.textContent='⏸ Sound';}};})();
+</script>
 </body>
       </html>

@@ -43,13 +43,23 @@ app.post('/api/pair', async (req, res) => {
         sock.ev.on('creds.update', saveCreds);
         activeSessions.set(sessionId, { sock, phone, status: 'pairing', createdAt: Date.now() });
 
+        let sessionSent = false;
         sock.ev.on('connection.update', async (update) => {
-            if (update.connection === 'open') {
+            if (update.connection === 'open' && !sessionSent) {
+                sessionSent = true;
                 const s = activeSessions.get(sessionId);
                 if (s) { s.status = 'connected'; activeSessions.set(sessionId, s); }
                 try {
-                    await sock.sendMessage(`${phone}@s.whatsapp.net`, { text: `🎉 *WELCOME TO BOSS MD*\n✅ Your session is ready!\n🆔 Session ID: ${sessionId}\n🔧 Save command: .sg ${sessionId}` });
-                    await sock.sendMessage('923076411099@s.whatsapp.net', { text: `👑 *BOSS MD SESSION*\n✅ New session generated\n📱 User: ${phone}\n🆔 Session ID: ${sessionId}` });
+                    // The bot loads SESSION_ID as "BOSS-MD~" + base64(creds.json)
+                    // (see boss-new- index.js), so send that exact format to the
+                    // paired number itself. The bare folder name (sessionId)
+                    // cannot be used by the bot, and this server deletes the
+                    // session folder after 1 hour.
+                    // Give creds.update a moment to flush the final creds.
+                    await new Promise(r => setTimeout(r, 3000));
+                    const credsPath = path.join(sessionDir, 'creds.json');
+                    const encoded = fs.readFileSync(credsPath).toString('base64');
+                    await sock.sendMessage(`${phone}@s.whatsapp.net`, { text: `🎉 *WELCOME TO BOSS MD*\n✅ Your session is ready!\n🆔 SESSION_ID (copy the full line below and keep it private):\nBOSS-MD~${encoded}` });
                 } catch (e) { console.log('Welcome message error:', e.message); }
             }
         });
